@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="极速骰子 iOS 接入指南，包含游客观战、查桌、启动参数、事件、记录和联调验收。">
+<meta name="referrer" content="no-referrer">
+<title>极速骰子 iOS SDK 接入文档</title>
+<style>
+:root{color-scheme:light;--bg:#f5f7fb;--ink:#182635;--muted:#536678;--line:#dfe6ed;--green:#087562;--code:#101a2b}
+*{box-sizing:border-box}html{scroll-padding-top:20px}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.76 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}.wrap{width:min(980px,calc(100% - 40px));margin:auto}header{color:#fff;background:linear-gradient(128deg,#053a33,#087864 87%);padding:42px 0 46px}
+.brand,.links,.title,.platform,.actions,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.brand{color:#bff3df;font-size:14px;letter-spacing:.08em;font-weight:600}
+h1,h2,h3,p,ul,ol,pre{margin:0}h1{font-size:clamp(27px,4.6vw,38px);letter-spacing:-.025em;line-height:1.36;margin:14px 0 10px}header p{color:#e0f7ee}header .links{margin-top:24px}
+a{color:var(--green);text-underline-offset:4px}button,a.btn{font:inherit;font-size:14px;font-weight:600;color:var(--green);border:1px solid #b9d7d0;border-radius:8px;background:white;cursor:pointer;text-decoration:none;padding:8px 14px}button:hover,.btn:hover{background:#e0f6ef}header .btn{font-size:15px;padding:9px 16px}header .btn.alt{background:transparent;color:#fff;border-color:#b6e4d89e}header .btn.alt:hover{background:#ffffff15}
+main{padding:21px 0 44px}section,nav{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:17px;padding:25px 28px;box-shadow:0 6px 18px #16202a05}
+nav{font-size:15px;padding:14px 24px;gap:8px 23px}nav a{font-weight:550;text-decoration:none}nav a:hover{text-decoration:underline}
+h2{font-size:23px;line-height:1.4;margin-bottom:15px}h2 span{color:var(--green);font:600 16px/1.2 ui-monospace,monospace;margin-right:13px}h3{font-size:18px;margin:20px 0 8px}p+p,p+ol,ul+p,ol+p{margin-top:10px}
+ol,ul{padding-left:1.4em}li+li{margin-top:5px}aside{background:#edf8f4;border-left:3px solid #25977e;border-radius:0 9px 9px 0;padding:12px 16px;color:#204e46;margin-top:16px;font-size:15px}
+code,pre{font:14px/1.68 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}code{background:#edf4f4;color:#075f52;overflow-wrap:anywhere;padding:2px 5px;border-radius:4px}
+.block{background:var(--code);border-radius:11px;overflow:hidden;margin:12px 0 16px}.block:last-child{margin-bottom:0}.title{font-size:14px;color:#b8cadf;justify-content:space-between;padding:8px 15px;border-bottom:1px solid #ffffff21}.title button{padding:2px 11px;font-size:13px;background:#24344a;color:white;border-color:#41536b}
+pre{overflow:auto;padding:16px;color:#edf4ff;tab-size:2;white-space:pre}
+table{border-spacing:0;width:100%;text-align:left;overflow-wrap:anywhere;font-size:15px;margin:12px 0 10px}td,th{vertical-align:top;padding:10px 12px;border-bottom:1px solid #e7ecf1}th{background:#f3f6fa;color:#495d71}td:first-child{width:30%;font-weight:550}
+.platform{align-items:stretch;margin-bottom:15px}.platform article{flex:1 1 270px;background:#f5f8fc;border-radius:10px;border:1px solid var(--line);padding:16px}.platform h3{margin:0 0 7px}.platform p{font-size:15px}
+details{border-bottom:1px solid var(--line);padding:12px 0}details:last-child{border:0;padding-bottom:0}summary{cursor:pointer;font-weight:600}details p{color:var(--muted);margin-top:6px}
+label{display:flex;align-items:flex-start;gap:10px;padding:5px 0}input[type=checkbox]{accent-color:var(--green);width:17px;height:17px;margin:6px 0 0;flex:none}.actions{margin-top:14px}output{color:var(--green);font-weight:600}footer{font-size:14px;justify-content:space-between;color:var(--muted);padding:6px}
+@media(max-width:620px){.wrap{width:calc(100% - 24px)}header{padding:28px 5px 30px}nav,section{padding:17px;margin-bottom:12px}nav{gap:7px 16px}main{padding-top:12px}h2{font-size:20px}td,th{font-size:14px;padding:8px 5px}td:first-child{width:34%}pre{font-size:13px;padding:12px}td code{font-size:13px;padding:0}.links{gap:9px}header .btn{padding:8px 12px;font-size:14px}}
+@media print{nav,.links,button{display:none}header{background:white;padding:12px 0}header,header p,.brand{color:var(--ink)}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:black}section,.block{background:white;box-shadow:none}h2,h3{break-after:avoid}details>p{display:block}}
+details .block{margin-top:12px}details pre{max-height:36em}.title span{flex:1;min-width:0;padding-right:6px}.title button{flex:none}table{table-layout:fixed}td code{word-break:break-word}details summary{overflow-wrap:anywhere}@media print{details pre{max-height:none}details>.block{display:block}}
+</style>
+</head>
+<body>
+<header id="top"><div class="wrap">
+<div class="brand"><svg viewBox="0 0 36 36" width="31" height="31" role="img" aria-label="骰子"><g transform="rotate(-12 18 18)"><rect x="4" y="4" width="28" height="28" rx="7" fill="#f5fff9"/><g fill="#087562"><circle cx="12" cy="12" r="2.5"/><circle cx="24" cy="12" r="2.5"/><circle cx="12" cy="24" r="2.5"/><circle cx="24" cy="24" r="2.5"/></g><circle cx="18" cy="18" r="2.5" fill="#e06648"/></g></svg>COCOS GAME SDK　/　SPEED DICE</div>
+<h1>极速骰子 iOS 接入文档</h1>
+<p>通过 UIKit 把真实牌桌嵌入直播间或 IM 群。本文使用 Objective-C，提供 Swift 启动写法和可下载的宿主示例。</p>
+<div class="links"><a class="btn" href="#start">快速接入 ↓</a><a class="btn alt" href="#session">会话参数</a><a class="btn alt" href="#check">验收清单</a><button class="btn alt" id="download" hidden>下载 Objective-C 示例 ↓</button></div>
+</div></header>
+<main class="wrap">
+<nav aria-label="文档目录"><a href="#prepare">导入 SDK</a><a href="#tables">查桌选桌</a><a href="#start">启动游戏</a><a href="#session">会话参数</a><a href="#layout">布局与生命周期</a><a href="#events">事件与退出</a><a href="#records">记录与结算</a><a href="#faq">常见问题</a><a href="#check">验收清单</a></nav>
+<section id="prepare"><h2><span>01</span>准备与导入 SDK</h2>
+<div class="platform"><article><h3>宿主负责</h3><p>用户身份、场景、选桌、容器和页面退出。游戏标识固定为 <code>speed_dice</code>。</p></article><article><h3>游戏负责</h3><p>连接大厅、同步牌桌快照、展示玩法和筹码、处理订单及个人记录。</p></article></div>
+<p>参考宿主使用 iOS 16.0 及以上版本。准备含极速骰子资源或支持配套模块加载的 <code>CocosGameSDK.xcframework</code>，确认交付版本包含目标设备的架构和平台切片。</p>
+<ol><li>在 Xcode 的 App Target 中打开 General → Frameworks, Libraries, and Embedded Content。添加 SDK，动态 Framework 选择 Embed &amp; Sign。静态库只链接，配套资源按交付说明复制到应用。</li>
+<li>采用 Swift Package Manager 时，选交付方确认支持极速骰子的版本与 <code>CocosGameSDK</code> 产品。同一 Target 内避免重复手工嵌入。</li>
+<li>模拟器和真机即使都是 arm64，也要使用各自的切片。先在模拟器检查页面，再用签名真机包核对旋转、音频与前后台。</li></ol>
+<div class="block"><div class="title"><span>Objective-C · 导入公开头文件</span></div><pre tabindex="0" id="import">#import &lt;UIKit/UIKit.h&gt;
+#import &lt;CocosGameSDK/CocosGameSDK.h&gt;</pre></div>
+<h3>网络与资源</h3><p>使用 HTTPS 和 WSS，无需放宽 ATS。采用热更新时，按交付版本引入 <code>CocosGameHotUpdate</code>，在首次打开前把已配置的资源提供者赋给 <code>CocosGameSDK.shared.moduleProvider</code>。没有提供者时，SDK 会查找内置的 <code>assets/speed_dice/cc.config.json</code>。</p>
+<aside>本页提供 <code>SpeedDiceHost.m</code> 源码示例。请向交付方获取支持极速骰子的 SDK、资源及同一环境的大厅地址。下载内容不含二进制包、账号或服务器配置。</aside>
+</section>
+<section id="tables"><h2><span>02</span>按场景查桌</h2>
+<p>宿主向已配置的大厅调用 <code>POST /api/lobby/table/by-scene</code>，提交 <code>sceneType</code> 和字符串类型的 <code>sceneId</code>。带前导零的群号要原样保留。</p>
+<p>响应 <code>code</code> 为 0 时，从 <code>data</code> 列表保留 <code>gameCode</code> 为 <code>speed_dice</code>、场景类型和 ID 与请求一致、桌号为正数、状态为 1 或 2 的桌。跳过空元素。成功返回空列表或空数据时显示暂未开桌。</p>
+<table><thead><tr><th>查桌结果</th><th>宿主处理</th></tr></thead><tbody>
+<tr><td><code>0</code></td><td>提示暂未开桌，提供刷新入口。网络错误或业务错误应单独提示重试。</td></tr>
+<tr><td><code>1</code></td><td>可使用唯一匹配的 tableId。tableStatus 为 1 表示开放，为 2 表示暂停。实际操作权限由当前快照和登录状态决定。</td></tr>
+<tr><td><code>≥ 2</code></td><td>让用户选择桌号。选中的桌已关闭时返回列表重新选择，避免误入另一桌。</td></tr>
+</tbody></table>
+</section>
+<section id="start"><h2><span>03</span>快速接入</h2>
+<p>在主线程初始化并打开游戏。如需转交启动参数，把 nil 换成 AppDelegate 保存的启动参数。把下载示例中的枚举与 <code>@interface</code> 放入 SpeedDiceHost.h，保留 UIKit 与 SDK 导入。SpeedDiceHost.m 导入该头文件并保留 <code>@implementation</code>。控制器强持有一个实例，容器加入当前窗口后再打开。</p>
+<div class="block"><div class="title"><span>SceneDelegate · 主窗口可用后初始化一次</span></div><pre tabindex="0" id="init">[CocosGameSDK.shared initializeWithWindow:self.window launchOptions:nil];</pre></div>
+<div class="block"><div class="title"><span>UIViewController · 登录用户进入所选桌台</span></div><pre tabindex="0" id="open">// self.dice 是 strong 属性。回调使用弱引用，避免控制器和 helper 互相持有。
+self.dice = [SpeedDiceHost new];
+__weak typeof(self) weakSelf = self;
+self.dice.onFinish = ^(DiceResult result) {
+    [weakSelf handleDiceResult:result];
+};
+NSError *error = nil;
+CocosGameSessionConfig *config = [SpeedDiceHost memberWithWS:ws api:api
+    liveId:liveId imId:imId token:token sceneType:type sceneId:sceneId
+    tableId:tableId version:version error:&amp;error];
+if (!config) {
+    [self showConfigError:error];
+    return;
+}
+BOOL accepted = [self.dice open:config inContainer:self.gameView from:self];</pre></div>
+<div class="block"><div class="title"><span>游客替换上面的 config，沿用错误处理和 open 调用</span></div><pre tabindex="0" id="guest">CocosGameSessionConfig *config = [SpeedDiceHost guestWithWS:ws api:api
+    deviceId:deviceId sceneType:type sceneId:sceneId
+    tableId:tableId version:version error:&amp;error];</pre></div>
+<p>登录和选桌变量由宿主提供。<code>showConfigError:</code> 和 <code>handleDiceResult:</code> 对应宿主错误提示与退出处理。返回 NO 时先检查配置、容器和当前会话状态。发起打开后仍需等待加载结果。</p>
+<details><summary>Swift 启动写法</summary><p>调用方需持有代理。已在窗口创建时初始化的项目，保留原初始化并省略示例中的初始化行。</p><div class="block"><div class="title"><span>Swift · 已有配置时直接调用原生 API</span></div><pre tabindex="0" id="swift">import CocosGameSDK
+import UIKit
+
+@MainActor
+func startDice(window: UIWindow, config: CocosGameSessionConfig,
+               container: UIView, controller: UIViewController,
+               delegate: CocosGameSDKDelegate) {
+    CocosGameSDK.shared.initialize(window: window, launchOptions: nil)
+    CocosGameSDK.shared.delegate = delegate
+    CocosGameSDK.shared.openGame("speed_dice", sessionConfig: config,
+                                container: container, viewController: controller)
+}</pre></div></details>
+<details><summary>展开完整 Objective-C 示例 · SpeedDiceHost.m</summary><p>SDK 的 delegate 是弱引用。示例假定当前页面独占代理。已有全局代理时，将示例的事件分发合并到原代理中。Swift 和 Objective-C 两种入口任选一种。</p><div class="block"><div class="title"><span>SpeedDiceHost.m</span></div><pre tabindex="0" id="example">#import &lt;UIKit/UIKit.h&gt;
+#import &lt;CocosGameSDK/CocosGameSDK.h&gt;
+
+typedef NS_ENUM(NSInteger, DiceResult) {
+    DiceClosed, DiceLogin, DiceReselect, DiceLoadFailed
+};
+
+// 宿主页强持有这个对象。SDK 的 delegate 是弱引用。
+@interface SpeedDiceHost : NSObject &lt;CocosGameSDKDelegate&gt;
+@property(nonatomic, copy) void (^onFinish)(DiceResult result);
+@property(nonatomic, readonly) BOOL active;
++ (CocosGameSessionConfig *)memberWithWS:(NSString *)ws api:(NSString *)api
+    liveId:(int64_t)liveId imId:(int64_t)imId token:(NSString *)token
+    sceneType:(CocosGameSceneType)type sceneId:(NSString *)sceneId
+    tableId:(int64_t)tableId version:(NSString *)version error:(NSError **)error;
++ (CocosGameSessionConfig *)guestWithWS:(NSString *)ws api:(NSString *)api
+    deviceId:(NSString *)deviceId sceneType:(CocosGameSceneType)type
+    sceneId:(NSString *)sceneId tableId:(int64_t)tableId
+    version:(NSString *)version error:(NSError **)error;
+- (BOOL)open:(CocosGameSessionConfig *)config
+ inContainer:(UIView *)container from:(UIViewController *)controller;
+- (void)back;
+- (void)close;
+@end
+
+@implementation SpeedDiceHost
+
++ (CocosGameSessionConfig *)memberWithWS:(NSString *)ws api:(NSString *)api
+    liveId:(int64_t)liveId imId:(int64_t)imId token:(NSString *)token
+    sceneType:(CocosGameSceneType)type sceneId:(NSString *)sceneId
+    tableId:(int64_t)tableId version:(NSString *)version error:(NSError **)error {
+    return [[CocosGameSessionConfig alloc] initWithWebsocketURL:ws
+        apiBaseURL:api liveUserId:liveId imUserId:imId liveToken:token
+        sceneType:type sceneId:sceneId tableId:tableId
+        clientVersion:version deviceType:@"iOS" error:error];
+}
+
++ (CocosGameSessionConfig *)guestWithWS:(NSString *)ws api:(NSString *)api
+    deviceId:(NSString *)deviceId sceneType:(CocosGameSceneType)type
+    sceneId:(NSString *)sceneId tableId:(int64_t)tableId
+    version:(NSString *)version error:(NSError **)error {
+    return [[CocosGameSessionConfig alloc] initGuestWithWebsocketURL:ws
+        apiBaseURL:api deviceId:deviceId sceneType:type sceneId:sceneId
+        tableId:tableId clientVersion:version deviceType:@"iOS" error:error];
+}
+
+- (BOOL)open:(CocosGameSessionConfig *)config
+ inContainer:(UIView *)container from:(UIViewController *)controller {
+    CocosGameSDK *sdk = CocosGameSDK.shared;
+    if (_active || !config || !container.window || !controller ||
+        sdk.state == CocosGameSDKStateLoading ||
+        sdk.state == CocosGameSDKStateRunning ||
+        sdk.state == CocosGameSDKStatePaused) {
+        return NO;
+    }
+    _active = YES;
+    sdk.delegate = self;
+    [sdk openGame:@"speed_dice" sessionConfig:config
+        inContainer:container fromViewController:controller];
+    return _active;
+}
+
+- (void)finish:(DiceResult)result {
+    if (!_active) return;
+    _active = NO;
+    CocosGameSDK.shared.delegate = nil;
+    [CocosGameSDK.shared close];
+    if (self.onFinish) self.onFinish(result);
+}
+
+- (void)close { [self finish:DiceClosed]; }
+- (void)back {
+    if (_active &amp;&amp; ![CocosGameSDK.shared onBackPressed]) [self close];
+}
+- (void)gameSDKDidClickBack:(CocosGameBackInfo *)info { [self back]; }
+
+// 兼容游戏确认返回后的完成通知，避免把同一个请求再发给游戏。
+- (void)gameSDKDidRequestBack { [self close]; }
+
+- (void)gameSDKDidReceiveEvent:(NSString *)event payloadJSON:(NSString *)json
+                       gameId:(NSString *)gameId {
+    if (![gameId isEqualToString:@"speed_dice"]) return;
+    if ([event isEqualToString:CocosGameEventLoginRequired]) {
+        [self finish:DiceLogin];
+    } else if ([event isEqualToString:@"speed_dice.startup_error"]) {
+        [self finish:DiceReselect];
+    }
+}
+
+- (void)gameSDKDidInvalidateSessionWithMessage:(NSString *)message {
+    [self finish:DiceLogin];
+}
+- (void)gameSDKDidFailLoadGame:(NSString *)gameId code:(NSInteger)code
+                      message:(NSString *)message {
+    if ([gameId isEqualToString:@"speed_dice"]) [self finish:DiceLoadFailed];
+}
+- (void)gameSDKDidFailWithError:(NSError *)error { [self finish:DiceLoadFailed]; }
+- (void)gameSDKDidChangeState:(CocosGameSDKState)state {}
+- (void)gameSDKDidChangePlayingState:(BOOL)isPlaying {}
+@end</pre></div></details>
+<aside>真实会话使用上面的普通打开接口。<code>retainSpeedDiceNavigation</code> 和 <code>setSpeedDicePageVisible</code> 仅供模拟模式的保留导航使用。真实接入不要开启该选项。</aside>
+</section>
+<section id="session"><h2><span>04</span>会话参数与登录</h2>
+<table><thead><tr><th>字段</th><th>来源与约束</th></tr></thead><tbody>
+<tr><td><code>websocketURL</code></td><td>完整的 <code>wss://</code> 连接地址，示例中为 ws。</td></tr>
+<tr><td><code>apiBaseURL</code></td><td>大厅 <code>https://</code> 服务前缀，示例中为 api。与 WebSocket 使用同一环境，不要传入文档地址或某个业务接口的完整路径。</td></tr>
+<tr><td><code>sceneType / sceneId</code></td><td>直播间用 CocosGameSceneTypeLiveRoom（1），IM 群用 CocosGameSceneTypeIMGroup（2）。 场景 ID 使用非空字符串，按原值传入。</td></tr>
+<tr><td><code>tableId</code></td><td>桌号类型为 int64_t。推荐传选中的正整数。传 0 时游戏会尝试查桌，只有唯一匹配桌才能自动进入。</td></tr>
+<tr><td><code>liveUserId / imUserId</code></td><td>登录用户分别提供 Live、IM 的正整数用户 ID，两个字段按各自来源填写。</td></tr>
+<tr><td><code>liveToken</code></td><td>登录时必填。使用宿主当前有效令牌，不放在 URL、日志、埋点或公开配置里。</td></tr>
+<tr><td><code>deviceId</code></td><td>仅游客使用，传应用侧稳定的匿名标识，长度 1 到 128 个字符，不能含空白或控制字符。</td></tr>
+<tr><td><code>clientVersion / deviceType</code></td><td>使用宿主版本号和设备类型 <code>iOS</code>。</td></tr>
+</tbody></table>
+<p>游客可观战。游客请求需要身份的操作时，由宿主引导登录。登录成功或换号后，用新身份和重新确认的桌号建立会话。</p></section>
+<section id="layout"><h2><span>05</span>容器布局与生命周期</h2>
+<div class="platform"><article><h3>内嵌牌桌 · 375 ∶ 211</h3><p>参考高度 = 可用宽度 × 211 ÷ 375</p></article><article><h3>迷你条 · 362 ∶ 50</h3><p>参考高度 = 可用宽度 × 50 ÷ 362</p></article></div>
+<p>使用 Auto Layout 约束可用宽度和高度。在安全区域内布局，横屏、分屏和窗口尺寸变化时重新计算宽度。AppDelegate 和当前控制器的支持方向要与 <code>preferredOrientationMask</code> 一致，并在 Target 中允许对应方向。</p>
+<ul><li>收到 <code>gameSDKDidRequestCollapse</code> 或 <code>gameSDKDidRequestExpand</code> 后，先调整高度并完成布局，再调用 <code>setMiniMode:backgroundColorHex:</code>。不提供底色可传 nil。</li><li>非迷你状态可调用 <code>toggleFullscreen</code>，通过 <code>isFullscreen</code> 确认状态。需要静音时调用 <code>setMuted:</code>。</li><li>切换前后台时保留原会话。仅当宿主真正离开页面时调用 <code>[self.dice close]</code>。不要在旋转或临时覆盖时重复打开。</li></ul>
+<div class="block"><div class="title"><span>SceneDelegate · 前后台切换</span></div><pre tabindex="0" id="scene">- (void)sceneWillResignActive:(UIScene *)scene {
+    CocosGameSDK *sdk = CocosGameSDK.shared;
+    if (sdk.state == CocosGameSDKStateRunning) [sdk pause];
+}
+- (void)sceneDidBecomeActive:(UIScene *)scene {
+    CocosGameSDK *sdk = CocosGameSDK.shared;
+    if (sdk.state == CocosGameSDKStatePaused) [sdk resume];
+}</pre></div>
+</section>
+<section id="events"><h2><span>06</span>事件与退出</h2>
+<p>宿主返回先调用 <code>[self.dice back]</code>，由 SDK 优先退出全屏。示例通过 <code>onFinish</code> 返回 DiceClosed、DiceLogin、DiceReselect 或 DiceLoadFailed，分别用于恢复入口、登录、重新查桌或提示资源故障。</p>
+<table><thead><tr><th>回调</th><th>处理方式</th></tr></thead><tbody>
+<tr><td><code>gameSDKDidReceiveEvent:payloadJSON:gameId:</code></td><td>先按 gameId 筛选。<code>auth.login_required</code> 进入登录流程，<code>speed_dice.startup_error</code> 回到选桌页。</td></tr>
+<tr><td><code>gameSDKDidInvalidateSessionWithMessage:</code></td><td>SDK 已关闭游戏。清理旧身份，引导重新登录，获取新会话后再启动。</td></tr>
+<tr><td><code>gameSDKDidFailLoadGame:code:message:</code></td><td>检查资源下载和内置模块。遇到 <code>CocosGameSDKErrorModuleUnavailable</code> 时先检查交付包。</td></tr>
+<tr><td><code>gameSDKDidChangeState: / gameSDKDidFailWithError: / gameSDKDidChangePlayingState:</code></td><td>代理的三个必需方法。分别处理状态、错误和参与状态，不能用参与状态判断付款是否成功。</td></tr>
+<tr><td><code>gameSDKDidClickBack:</code></td><td>调用示例的 back。若兼容旧版 <code>gameSDKDidRequestBack</code> 完成通知，只做收尾，避免再次触发返回。</td></tr>
+</tbody></table>
+</section>
+<section id="records"><h2><span>07</span>实时数据与个人记录</h2>
+<p>游戏负责查快照、提交订单和同步结算。宿主负责展示入口与登录状态。以下路径相对于大厅的 <code>/api/lobby/</code>，无需宿主为游戏内操作重复发请求。</p>
+<table><thead><tr><th>接口</th><th>用途</th></tr></thead><tbody>
+<tr><td><code>table/snapshot</code></td><td>根据当前局快照显示可用玩法、赔率、筹码和局状态。不把某局的按钮数量当作长期配置。</td></tr>
+<tr><td><code>bet</code> / <code>round/mine</code></td><td>游戏提交并核实本人当局订单。遇到超时，先核对原请求，宿主不要重复提交。</td></tr>
+<tr><td><code>wallet/balance</code></td><td>以服务端余额为准。单位为 cent 且余额已知时，金额除以 100 展示。余额未知时显示占位符。</td></tr>
+<tr><td><code>bet/table/mine</code></td><td>本桌记录，按桌号查本人注单和结算明细。</td></tr>
+<tr><td><code>bet/history</code></td><td>跨桌历史，按游戏和日期范围查询，可按局筛选。</td></tr>
+<tr><td><code>bet/scene/mine</code></td><td>当前场景的本人记录，以场景类型和场景 ID 为准。</td></tr>
+</tbody></table>
+<aside>当 <code>pending</code> 或 <code>actionUnknown</code> 为真时，等待核实原请求。退出界面不会撤销已受理的订单，最终结果以服务器为准。</aside>
+</section>
+<section id="faq"><h2><span>08</span>常见问题</h2>
+<details><summary>宿主能打开，游戏区域却一直空白怎么办？</summary><p>检查目标平台切片、动态库签名、游戏资源复制和容器的 window。页面退出时清理代理，重新进入时确认没有残留会话。 确认打开时容器尺寸大于零，优先根据加载失败回调定位问题。</p></details>
+<details><summary>查到桌但进不去，先看哪里？</summary><p>核对环境、场景类型、带前导零的场景 ID 和桌号。若刚刚关桌或更换桌号，重新拉取列表。查桌成功不代表快照或连接已建立。</p></details>
+<details><summary>玩法和筹码的数量需要写死吗？</summary><p>由游戏按当局快照显示，宿主不重复绘制。玩法、赔率和筹码面额各自有独立用途。暂停、封盘和游客状态下都需检查操作是否允许。</p></details>
+<details><summary>断线时能直接重新下单吗？</summary><p>先核对原订单、当局记录和余额。界面关闭或请求超时都不能证明原订单失败。</p></details>
+</section>
+<section id="check"><h2><span>09</span>上线验收清单</h2>
+<div id="items">
+<label><input type="checkbox">在模拟器和签名真机包上验证资源、方向、安全区域和返回。</label>
+<label><input type="checkbox">无桌、暂停、单桌、多桌和请求失败各有对应的页面状态。</label>
+<label><input type="checkbox">游客只观战。登录、退出、切换账号后都不会显示旧用户记录。</label>
+<label><input type="checkbox">展开、收起和退出全屏后操作区完整，后台恢复后只有一个会话。</label>
+<label><input type="checkbox">核对当局玩法、赔率、筹码和封盘状态。超时后按原单确认结果。</label>
+<label><input type="checkbox">在授权测试环境核对余额、开奖与派彩，本桌和跨桌记录一致。</label>
+<label><input type="checkbox">确认错误后能够重试，连续进出两次没有重复回调或空白容器。</label>
+<label><input type="checkbox">安装包示例、日志和公开页面均不包含真实令牌或账号。</label>
+</div>
+<div class="actions" id="progress" hidden><output aria-live="polite"></output><button id="reset">重置清单</button></div>
+</section>
+<footer><span>极速骰子 · iOS　更新于 2026-12-18</span><a href="#top">回到顶部 ↑</a></footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+for (const pre of document.querySelectorAll('pre')) {
+  const button = document.createElement('button');
+  button.textContent = '复制代码';
+  pre.previousElementSibling.append(button);
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(pre.textContent);
+      button.textContent = '已复制';
+    } catch {
+      const selection = getSelection();
+      selection.removeAllRanges();
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      selection.addRange(range);
+      button.textContent = '已选中，请手动复制';
+    }
+    setTimeout(() => { button.textContent = '复制代码'; }, 2300);
+  };
+}
+const download = byId('download');
+download.hidden = false;
+download.onclick = () => {
+  const payload = byId('example').textContent + '\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([payload], {type: 'text/plain;charset=utf-8'}));
+  a.download = 'SpeedDiceHost.m';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+const boxes = Array.from(document.querySelectorAll('#items input'));
+const update = () => document.querySelector('output').textContent =
+  '已检查 ' + boxes.filter(box => box.checked).length + ' / ' + boxes.length + ' 项';
+byId('progress').hidden = false;
+byId('items').onchange = update;
+byId('reset').onclick = () => { boxes.forEach(box => { box.checked = false; }); update(); };
+update();
+</script>
+</body>
+</html>
